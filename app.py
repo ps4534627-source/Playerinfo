@@ -29,6 +29,7 @@ app = Flask(__name__)
 jwt_tokens = {}
 jwt_expiry = {}
 jwt_lock = threading.Lock()
+jwt_error = ""
 
 def proto_to_dict(message):
     """
@@ -107,7 +108,7 @@ def extract_token_from_response(data, region):
 
 def ensure_jwt_token_sync(region):
     """Ensure JWT token is available; fetch/refresh automatically using the new JWT API."""
-    global jwt_tokens, jwt_expiry
+    global jwt_tokens, jwt_expiry, jwt_error
     current_time = time.time()
 
     if region in jwt_tokens and current_time < jwt_expiry.get(region, 0):
@@ -120,10 +121,13 @@ def ensure_jwt_token_sync(region):
         print(f"[JWT] Token missing or expired for region {region}. Fetching...")
 
         # Updated API endpoint provided
-        url = "https://jwt-1y55vayb1-playerinfo.vercel.app/token?uid=8627417159&password=JfOxOrUx8gYaUFGjF5FetG5zwYlx8uBeSiVjgxfYavMmQAIO3rv55WBZJ1eVbdK2"
+        jwt_error = ""
+        url = "https://jwt-1y55vayb1-playerinfo.vercel.app/token?uid=8627085268&password=ySB2GLvYYB1bqR87ihn0wgacQOrBytog6UhB2HzQ2Mw7TEyXPK4LSDm6KrEZMyOX"
 
         try:
-            response = requests.get(url, timeout=10)
+            response = requests.get(url, timeout=45)
+            # never put the URL in this message: it contains the password
+            jwt_error = f"HTTP {response.status_code}: {response.text[:200]}"
             response.raise_for_status()
 
             data = response.json()
@@ -138,6 +142,7 @@ def ensure_jwt_token_sync(region):
                 print(f"[JWT] Failed to extract token from response: {data}")
 
         except Exception as e:
+            jwt_error = jwt_error if jwt_error.startswith("HTTP") else type(e).__name__
             print(f"[JWT] Request error: {e}")
 
     return jwt_tokens.get(region)
@@ -173,7 +178,7 @@ def encrypt_aes(hex_data, key, iv):
 def apis(idd, region):
     token = ensure_jwt_token_sync(region)
     if not token:
-        raise Exception(f"Failed to get JWT token for region {region}")
+        raise Exception(f"Failed to get JWT token for region {region} | JWT server: {jwt_error}")
     
     endpoint = get_api_endpoint(region)
     headers = {
