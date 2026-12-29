@@ -120,7 +120,7 @@ def ensure_jwt_token_sync(region):
         print(f"[JWT] Token missing or expired for region {region}. Fetching...")
 
         # Updated API endpoint provided
-        url = "https://jwt-api-ashen.vercel.app/token?uid=8627085202&password=5spDsZYyyEEKjUWgkkOu1yowpwgRKmbb76Tz3rWGiboiINtAAJQLM3l8IVtRDi23"
+        url = "https://jwt-1y55vayb1-playerinfo.vercel.app/token?uid=8627417159&password=JfOxOrUx8gYaUFGjF5FetG5zwYlx8uBeSiVjgxfYavMmQAIO3rv55WBZJ1eVbdK2"
 
         try:
             response = requests.get(url, timeout=10)
