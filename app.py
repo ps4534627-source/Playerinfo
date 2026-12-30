@@ -26,6 +26,15 @@ print(f"[{DEVELOPER_INFO['developer']} | {DEVELOPER_INFO['telegram']}]")
 
 app = Flask(__name__)
 
+# let the P4X website read this API from the browser
+@app.after_request
+def allow_website(resp):
+    origin = request.headers.get('Origin')
+    if origin in ('https://p4xesports.web.app', 'https://p4xesports.firebaseapp.com'):
+        resp.headers['Access-Control-Allow-Origin'] = origin
+    resp.headers['Vary'] = 'Origin'
+    return resp
+
 jwt_tokens = {}
 jwt_expiry = {}
 jwt_lock = threading.Lock()
